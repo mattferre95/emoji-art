@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Looks like you. Made of emoji.</strong><br>
-  Turn any photo into a portrait built from thousands of real emoji, then zoom in until you can see every one.
+  A free photo to emoji mosaic maker. Turn any photo into a portrait built from thousands of real emoji, then zoom in until you can see every one. It runs entirely in your browser.
 </p>
 
 <p align="center">
