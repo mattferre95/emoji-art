@@ -21,12 +21,6 @@ Upload a photo, pick how many emoji to use, and drag the slider to compare your 
 
 ![The Emoji Art studio comparing an original with its emoji mosaic](docs/images/studio.webp)
 
-## Zoom in
-
-It isn't a filter. Every mark is a real emoji, drawn at full opacity in its true colors. Zoom up to 8× and the lettering on this cover turns into individual red and black emoji.
-
-![Close-up of red and black emoji forming hand-drawn lettering](docs/images/zoom-detail.webp)
-
 ## Emoji count
 
 **Low**, **Medium** and **High** trade boldness for likeness. The same portrait goes from about 1,900 to 22,571 emoji.
