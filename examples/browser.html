@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Emoji Art: browser example</title>
+<!-- Serve the repository root (npm start) and open /examples/browser.html -->
+<input type="file" accept="image/*" id="file">
+<p id="info">Pick a photo.</p>
+<canvas id="art" style="max-width:100%"></canvas>
+<script type="module">
+import { paletteFromSprite, renderMosaic } from '../src/emoji-mosaic.js'
+
+const sheet = new Image()
+sheet.src = '../site/twemoji15.webp'
+const [names, rows] = await Promise.all([
+  fetch('../src/emoji-names.json').then(r => r.json()),
+  fetch('../site/twemoji15.json').then(r => r.json()),
+  sheet.decode(),
+])
+const emoji = paletteFromSprite(rows, sheet, names)
+
+document.querySelector('#file').onchange = async e => {
+  const photo = new Image()
+  photo.src = URL.createObjectURL(e.target.files[0])
+  await photo.decode()
+  const { total, unique } = renderMosaic(photo, emoji, { detail: 2, canvas: document.querySelector('#art') })
+  document.querySelector('#info').textContent = `${total.toLocaleString()} emoji, ${unique} different`
+}
+</script>
