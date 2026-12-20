@@ -2,16 +2,24 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; manifest-src 'self'; img-src 'self' data: blob:">
 <meta name="theme-color" content="#f7f5ef"><meta name="referrer" content="no-referrer">
-<meta name="description" content="Turn a photo into a mosaic of thousands of emoji. Zoom in and save it free. Your photo stays on your device.">
+<meta name="description" content="Free emoji mosaic maker. Turn any photo into a portrait made of thousands of real emoji, zoom in, then save a PNG. Runs in your browser, so your photo stays private.">
+<meta name="author" content="Matt Ferre"><meta name="application-name" content="Emoji Art"><meta name="apple-mobile-web-app-title" content="Emoji Art"><meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
-<meta property="og:type" content="website"><meta property="og:title" content="Emoji Art by Matt Ferre">
-<meta property="og:description" content="Looks like you. Made of emoji. Turn your photo into a mosaic right on your device.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Emoji Art"><meta property="og:locale" content="en_US"><meta property="og:title" content="Emoji Art: Free Photo to Emoji Mosaic Maker">
+<meta property="og:description" content="Turn any photo into a portrait made of thousands of real emoji. Free, and your photo never leaves your device.">
 <link rel="canonical" href="https://emojiart.mattferre.com/">
 <meta property="og:url" content="https://emojiart.mattferre.com/"><meta property="og:image" content="https://emojiart.mattferre.com/social.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Emoji Art by Matt Ferre. Looks like you. Made of emoji.">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://emojiart.mattferre.com/social.png">
-<title>Emoji Art — Photo studio</title>
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Emoji Art: Free Photo to Emoji Mosaic Maker"><meta name="twitter:description" content="Turn any photo into a portrait made of thousands of real emoji. Free, and your photo never leaves your device."><meta name="twitter:image" content="https://emojiart.mattferre.com/social.png"><meta name="twitter:image:alt" content="Emoji Art by Matt Ferre. Looks like you. Made of emoji.">
+<title>Emoji Art: Free Photo to Emoji Mosaic Maker</title>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","@id":"https://emojiart.mattferre.com/#website","url":"https://emojiart.mattferre.com/","name":"Emoji Art","alternateName":"Emoji Art by Matt Ferre","inLanguage":"en","publisher":{"@id":"https://www.mattferre.com/#person"}},
+{"@type":"WebApplication","@id":"https://emojiart.mattferre.com/#app","url":"https://emojiart.mattferre.com/","name":"Emoji Art","description":"Free emoji mosaic maker. Turn any photo into a portrait made of thousands of real emoji, zoom in, then save a PNG. Runs in your browser, so your photo stays private.","applicationCategory":"DesignApplication","applicationSubCategory":"Photo to emoji mosaic generator","operatingSystem":"Any","browserRequirements":"Requires JavaScript and a modern web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"image":"https://emojiart.mattferre.com/social.png","screenshot":"https://emojiart.mattferre.com/social.png","featureList":["Turn any photo into an emoji mosaic","Low, Medium and High emoji count, up to about 22,000 emoji","Apple emoji or Twemoji style","Before and after compare slider","Zoom in on every emoji","Save a PNG up to 3,840 px, copy or share","Runs entirely in the browser, photos never uploaded"],"author":{"@id":"https://www.mattferre.com/#person"},"sameAs":["https://github.com/mattferre95/emoji-art"]},
+{"@type":"Person","@id":"https://www.mattferre.com/#person","name":"Matt Ferre","url":"https://www.mattferre.com/"}
+]}
+</script>
 <style>
 *{box-sizing:border-box}
 body{margin:auto;background:#f7f5ef;color:#141414;font:16px Arial,sans-serif;width:min(90%,1340px)}
@@ -185,7 +193,7 @@ footer .coffee svg{width:16px;height:16px;stroke-width:1.75}
 <main>
 <article>
 <h1>Looks like you.<br>Made of emoji.</h1>
-<p>Turn any photo into a portrait made of thousands of emoji. Zoom in to see them.</p>
+<p>Turn any photo into a mosaic of thousands of emoji. Free and fully private.</p>
 <div class="panel">
 <div class="row actions"><button id="choose"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>Choose a photo</button><input id="file" type="file" hidden accept="image/jpeg,image/png,image/webp"><button id="demo" title="Try another sample" aria-label="Try another sample"><svg viewBox="0 0 24 24"><path d="M3 6h3c6 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg></button></div>
 <div class="row settings"><strong>Emoji count</strong><div class="group" id="density"><button aria-pressed="false">Low</button><button aria-pressed="true">Medium</button><button aria-pressed="false">High</button></div></div>
@@ -208,10 +216,22 @@ footer .coffee svg{width:16px;height:16px;stroke-width:1.75}
 <div id="slides" role="group" aria-label="Sample portraits"><span id="caption" aria-live="polite">Portraits</span><div id="steps"></div><button id="autoplay" aria-label="Pause slideshow"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="2.8" d="M9 6v12M15 6v12"/></svg></button><button id="prev" aria-label="Previous portrait"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="next" aria-label="Next portrait"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div id="viewport" tabindex="0" aria-label="Drop a photo here or scroll to pan when zoomed"><div class="artbox"><canvas id="art" role="img" aria-label="Emoji portrait"></canvas><img id="original" alt="Original photo" hidden><div id="cmp" hidden><span class="tag l">Original</span><span class="tag r">Emoji</span><i id="handle" role="slider" tabindex="0" aria-label="Compare original and emoji" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></i></div></div></div>
 <div class="row toolbar"><div class="group" hidden><button id="resultBtn" aria-pressed="false">Emoji</button><button id="srcBtn" aria-pressed="false">Original</button><button id="cmpBtn" aria-pressed="true">Compare</button></div>
 <div class="zoom"><button id="minus" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="fit" title="Fit portrait">100%</button><button id="plus" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button><button id="reset" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg></button></div></div>
-</section></main><footer><div class="creator"><a href="https://www.mattferre.com/">A creative experiment by Matt Ferre ↗</a><span class="private">Your photos never leave your device.</span><a class="coffee" href="https://buymeacoffee.com/mattferre" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 9h2a3 3 0 0 1 0 6h-2M3 22h16M7 3v2m4-3v3m4-2v2"/></svg>Buy me a coffee</a></div><nav aria-label="Site information"><a href="#privacy">Privacy</a><a href="#terms">Terms</a><a href="#legal">Legal</a><a href="mailto:info@mattferre.com">Contact</a><a href="https://github.com/mattferre95/emoji-art" target="_blank" rel="noopener noreferrer">Code on GitHub ↗</a></nav></footer>
+</section></main><footer><div class="creator"><a href="https://www.mattferre.com/">A creative experiment by Matt Ferre ↗</a><span class="private">Your photos never leave your device.</span><a class="coffee" href="https://buymeacoffee.com/mattferre" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 9h2a3 3 0 0 1 0 6h-2M3 22h16M7 3v2m4-3v3m4-2v2"/></svg>Buy me a coffee</a></div><nav aria-label="Site information"><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a><a href="#legal">Legal</a><a href="mailto:info@mattferre.com">Contact</a><a href="https://github.com/mattferre95/emoji-art" target="_blank" rel="noopener noreferrer">Code on GitHub ↗</a></nav></footer>
 <dialog id="policy" aria-labelledby="policyTitle">
 <div class="row"><h2 id="policyTitle"></h2><form method="dialog"><button aria-label="Close" autofocus>×</button></form></div>
 <div class="bodycopy">
+<section id="how" hidden>
+<h3>What is Emoji Art?</h3>
+Emoji Art is a free photo to emoji mosaic maker. It rebuilds your photo from thousands of real emoji, each chosen for its color, so the portrait still looks like you from afar and turns into emoji when you zoom in.
+<h3>How do I turn a photo into emoji art?</h3>
+Choose a photo, pick an emoji count, then wait a few seconds. Low uses fewer, bolder emoji. High uses up to about 22,000 for the finest detail. Drag the Compare slider to see your original next to the mosaic, then save a PNG up to 3,840 px, copy it or share it.
+<h3>How does it pick the emoji?</h3>
+Every emoji is measured once for its average color, brightness and how much of its square it fills. The photo is split into a grid, and busy areas such as eyes and hair are split again so they get smaller emoji. Each cell gets the closest emoji, drawn at full opacity in its true colors.
+<h3>Is it private?</h3>
+Yes. Everything runs in your browser. Your photo is never uploaded, and the site sets no cookies and runs no analytics.
+<h3>Which emoji does it use?</h3>
+On a Mac or iPhone you can pick your device's Apple emoji or the built-in Twemoji set. Windows and Android use Twemoji. The <a href="https://github.com/mattferre95/emoji-art" target="_blank" rel="noopener noreferrer">code is on GitHub</a>.
+</section>
 <section id="privacy" hidden>
 <h3>Your photos stay in your browser</h3>
 Emoji Art reads the image you select on your device. It samples colors and shapes to create a mosaic. Matt Ferre does not receive your photo, its filename or the result. The app keeps the current image in memory while you work. Choose another image or reload the page to clear the current selection.
@@ -1024,7 +1044,7 @@ for(const button of document.querySelectorAll('.output button'))button.onclick=(
 try{if(!navigator.canShare||!navigator.canShare({files:[new File([''],'emoji-art.png',{type:'image/png'})]}))q('#share').hidden=true}catch{q('#share').hidden=true}
 const policy=q('#policy')
 function showPolicy(){
- const pages={privacy:'Privacy policy',terms:'Terms of use',legal:'Legal notice'}
+ const pages={how:'How Emoji Art works',privacy:'Privacy policy',terms:'Terms of use',legal:'Legal notice'}
  const key=location.hash.slice(1)
  if(!Object.hasOwn(pages,key)){if(policy.open)policy.close();return}
  for(const id of Object.keys(pages))q('#'+id).hidden=id!==key
@@ -1032,7 +1052,7 @@ function showPolicy(){
  if(!policy.open)policy.showModal()
  policy.scrollTop=0
 }
-policy.onclose=()=>{if(['#privacy','#terms','#legal'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search)}
+policy.onclose=()=>{if(['#how','#privacy','#terms','#legal'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search)}
 window.addEventListener('hashchange',showPolicy);showPolicy()
 window.addEventListener('resize',resizeView);exportState(false);detectApple();demo();
 </script></body><!--
