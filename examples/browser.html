@@ -3,10 +3,12 @@
 <title>Emoji Art: browser example</title>
 <!-- Serve the repository root (npm start) and open /examples/browser.html -->
 <input type="file" accept="image/*" id="file">
+<select id="style" aria-label="Emoji style"><option value="twemoji">Twemoji</option><option value="device" disabled>Apple emoji</option></select>
+<select id="only" aria-label="Made of" disabled><option value="">All emoji</option><option value="hearts">Hearts</option><option value="food">Food</option></select>
 <p id="info">Pick a photo.</p>
 <canvas id="art" style="max-width:100%"></canvas>
 <script type="module">
-import { paletteFromSprite, renderMosaic } from '../src/emoji-mosaic.js'
+import { isUsablePalette, paletteFromFont, paletteFromSprite, renderMosaic } from '../src/emoji-mosaic.js'
 
 const sheet = new Image()
 sheet.src = '../twemoji/twemoji15.webp'
@@ -15,13 +17,38 @@ const [names, rows] = await Promise.all([
   fetch('../twemoji/twemoji15.json').then(r => r.json()),
   sheet.decode(),
 ])
-const emoji = paletteFromSprite(rows, sheet, names)
+const sets = { twemoji: paletteFromSprite(rows, sheet, names) }
+const $ = id => document.getElementById(id)
 
-document.querySelector('#file').onchange = async e => {
-  const photo = new Image()
+// Apple emoji come from the device's own font, so only a Mac, iPhone or iPad
+// has them. Hearts and Food are made for that shaded artwork.
+if (/Mac|iPhone|iPad/.test(navigator.userAgent)) {
+  const device = paletteFromFont(names)
+  if (isUsablePalette(device.palette)) {
+    sets.device = device
+    $('style').options[1].disabled = false
+    $('style').value = 'device'
+    $('only').disabled = false
+  }
+}
+
+let photo
+function render() {
+  if (!photo) return
+  const { total, unique } = renderMosaic(photo, sets[$('style').value], { detail: 2, only: $('only').value, canvas: $('art') })
+  $('info').textContent = `${total.toLocaleString()} emoji, ${unique} different`
+}
+$('file').onchange = async e => {
+  if (!e.target.files[0]) return
+  photo = new Image()
   photo.src = URL.createObjectURL(e.target.files[0])
   await photo.decode()
-  const { total, unique } = renderMosaic(photo, emoji, { detail: 2, canvas: document.querySelector('#art') })
-  document.querySelector('#info').textContent = `${total.toLocaleString()} emoji, ${unique} different`
+  render()
+}
+$('only').onchange = render
+$('style').onchange = () => {
+  $('only').disabled = $('style').value !== 'device'
+  if ($('only').disabled) $('only').value = ''
+  render()
 }
 </script>
