@@ -59,7 +59,7 @@ export function isUsablePalette(palette) {
 
 /**
  * Build an emoji set from a sprite sheet with precomputed measurements, such
- * as the bundled Twemoji sheet (site/twemoji15.webp + site/twemoji15.json).
+ * as the bundled Twemoji sheet (twemoji/twemoji15.webp + twemoji/twemoji15.json).
  *
  * @param rows   Parsed JSON: [index, left, top, width, height, pixels, r, g, b, variance, darkPixels][]
  * @param sheet  The loaded sprite image (64 emoji per row, 48 px cells).

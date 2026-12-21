@@ -9,10 +9,10 @@
 import { paletteFromSprite, renderMosaic } from '../src/emoji-mosaic.js'
 
 const sheet = new Image()
-sheet.src = '../site/twemoji15.webp'
+sheet.src = '../twemoji/twemoji15.webp'
 const [names, rows] = await Promise.all([
   fetch('../src/emoji-names.json').then(r => r.json()),
-  fetch('../site/twemoji15.json').then(r => r.json()),
+  fetch('../twemoji/twemoji15.json').then(r => r.json()),
   sheet.decode(),
 ])
 const emoji = paletteFromSprite(rows, sheet, names)

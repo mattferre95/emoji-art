@@ -12,8 +12,8 @@ const file = path => new URL('../' + path, import.meta.url)
 
 // The bundled Twemoji sprite and its precomputed color measurements.
 const names = JSON.parse(await readFile(file('src/emoji-names.json'), 'utf8'))
-const rows = JSON.parse(await readFile(file('site/twemoji15.json'), 'utf8'))
-const sheet = await loadImage(file('site/twemoji15.webp'))
+const rows = JSON.parse(await readFile(file('twemoji/twemoji15.json'), 'utf8'))
+const sheet = await loadImage(file('twemoji/twemoji15.webp'))
 const emoji = splitAtlas(paletteFromSprite(rows, sheet, names), createCanvas)
 
 const photo = await loadImage(await readFile(input))

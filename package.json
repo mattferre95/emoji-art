@@ -5,7 +5,7 @@
   "type": "module",
   "main": "src/emoji-mosaic.js",
   "exports": "./src/emoji-mosaic.js",
-  "files": ["src"],
+  "files": ["src", "twemoji"],
   "scripts": {
     "example": "node examples/node.js examples/astronaut.jpg astronaut-emoji.png",
     "start": "npx --yes serve ."
