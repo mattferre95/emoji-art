@@ -21,6 +21,9 @@
 //      near-equal choices so the mosaic doesn't repeat. Large marks are drawn
 //      first, so the finest strokes stay on top. Every emoji is drawn at full
 //      opacity in its true colors: there is no tint or blend over the result.
+//
+// Portraits can also be made of one theme only, hearts or food. A theme has
+// few emoji, so step 4 works differently there: see paintTheme() below.
 
 /** Color used behind transparent photos and when no backdrop is found. */
 export const MATTE = [20, 19, 21]
@@ -40,6 +43,29 @@ export function colorVector(r, g, b) {
 const dist = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2
 
 const familyOf = name => name.replace(/:.*skin tone.*/, '').replace(/^(man|woman) /, 'person ')
+
+const plainId = id => id.replace(/\ufe0f/g, '')
+const HEARTS = new Set(['💌', '💘', '💝', '💖', '💗', '💓', '💞', '💕', '💟', '❣', '💔', '❤\u200d🔥', '❤\u200d🩹',
+  '❤', '🩷', '🧡', '💛', '💚', '💙', '🩵', '💜', '🤎', '🖤', '🩶', '♥'])
+
+// Emoji names follow Unicode order: food and drink runs from grapes to ice.
+function foodIds(names) {
+  const ids = Object.keys(names)
+  return new Set(ids.slice(ids.findIndex(id => names[id] === 'grapes'), ids.findIndex(id => names[id] === 'chopsticks')))
+}
+
+/**
+ * The emoji of a set that belong to a theme: 'hearts' or 'food'. Used by
+ * renderMosaic({ only }), and handy for listing what a portrait can contain.
+ *
+ * The plain white heart is left out on purpose: next to copies of itself it
+ * reads as a flat gray patch, not as hearts.
+ */
+export function themePalette(set, theme) {
+  if (theme === 'hearts') return set.palette.filter(p => HEARTS.has(plainId(p.id)))
+  if (theme === 'food') return set.palette.filter(p => p.food)
+  throw Error(`Unknown theme "${theme}". Use 'hearts' or 'food'.`)
+}
 
 const defaultCanvas = (w, h) => {
   if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, h)
@@ -66,11 +92,11 @@ export function isUsablePalette(palette) {
  * @param names  Parsed src/emoji-names.json ({ emoji: name }); row indexes refer to its key order.
  */
 export function paletteFromSprite(rows, sheet, names) {
-  const ids = Object.keys(names)
+  const ids = Object.keys(names), food = foodIds(names)
   const palette = rows.map(([i, l, t, w, h, n, r, g, b, variance, dark]) => {
     const id = ids[i], rgb = [r, g, b]
     return {
-      id, name: names[id], family: familyOf(names[id]), rgb, variance,
+      id, name: names[id], family: familyOf(names[id]), food: food.has(id), rgb, variance,
       bright: Math.min(...rgb) > 221, shadows: dark / n,
       x: i % 64 * 48 + l, y: (i >> 6) * 48 + t, w, h,
       c: colorVector(r, g, b), coverage: n / Math.max(w, h) ** 2,
@@ -88,7 +114,8 @@ export function paletteFromFont(names, { font = '"Apple Color Emoji",sans-serif'
   const palette = [], atlas = createCanvas(3072, 3072)
   const s = createCanvas(64, 64), c = s.getContext('2d', { willReadFrequently: true }), ctx = atlas.getContext('2d')
   c.font = '46px ' + font; c.textAlign = 'center'; c.textBaseline = 'middle'
-  for (const id of Object.keys(names)) {
+  const food = foodIds(names), queue = Object.keys(names), all = queue.length
+  for (const [at, id] of queue.entries()) {
     if (c.measureText(id).width > 61) continue
     c.clearRect(0, 0, 64, 64); c.fillText(id, 32, 32)
     const d = c.getImageData(0, 0, 64, 64).data
@@ -103,11 +130,16 @@ export function paletteFromFont(names, { font = '"Apple Color Emoji",sans-serif'
       l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y)
     }
     // Monochrome fallback glyphs normally fail this color check.
-    if (n < 440 || (color < 12 && !['⚫', '🖤', '⬛'].includes(id))) continue
+    const colorless = color < 12 && !['⚫', '🖤', '⬛'].includes(id)
+    // The gray heart has no color of its own. Keep it for the hearts theme
+    // only, measured last so the rest of the set isn't affected.
+    const themeOnly = colorless && id === '🩶'
+    if (themeOnly && at < all) { queue.push(id); continue }
+    if (n < 440 || (colorless && !themeOnly)) continue
     const w = r - l + 1, h = b - t + 1, j = palette.length, x = j % 64 * 48, y = (j >> 6) * 48
     ctx.drawImage(s, l, t, w, h, x, y, 46, 46)
     palette.push({
-      id, name: names[id], family: familyOf(names[id]), rgb: [R / n, G / n, B / n],
+      id, name: names[id], family: familyOf(names[id]), food: food.has(id), themeOnly, rgb: [R / n, G / n, B / n],
       variance: Math.max(0, squares / n - (R * R + G * G + B * B) / (n * n)),
       bright: Math.min(R, G, B) / n > 221, shadows: shadows / n, x, y, w, h,
       c: colorVector(R / n, G / n, B / n), coverage: n / Math.max(w, h) ** 2,
@@ -199,14 +231,16 @@ const neutralShadow = (r, g, b) => {
  * @param photo  Any drawable image: <img>, ImageBitmap, canvas, or a Node canvas Image.
  * @param set    An emoji set from paletteFromSprite() or paletteFromFont().
  * @param options.detail        0 = low, 1 = medium, 2 = high (more, smaller emoji).
+ * @param options.only          'hearts' or 'food' for a portrait made of that theme only. Made for
+ *                               Apple emoji: flat sets like Twemoji melt into areas of one color.
  * @param options.size          Output size of the longest edge in pixels (default 3840).
  * @param options.canvas        Canvas to draw into. Created when omitted.
  * @param options.createCanvas  (w, h) => canvas, needed outside the browser.
  * @returns { canvas, total, unique, counts } where counts maps each emoji to how often it was used.
  */
-export function renderMosaic(photo, set, { detail = 1, size = 3840, canvas, createCanvas = defaultCanvas } = {}) {
-  const { palette } = set
-  if (!isUsablePalette(palette)) throw Error('This emoji set is too small or too narrow to draw a portrait.')
+export function renderMosaic(photo, set, { detail = 1, only, size = 3840, canvas, createCanvas = defaultCanvas } = {}) {
+  const palette = only ? themePalette(set, only) : set.palette.filter(p => !p.themeOnly)
+  if (only ? !palette.length : !isUsablePalette(palette)) throw Error('This emoji set is too small or too narrow to draw a portrait.')
   const level = detail
   const count = DETAIL_GRID[level], step = size / count
   const pw = photo.naturalWidth || photo.width, ph = photo.naturalHeight || photo.height, ar = pw / ph
@@ -322,10 +356,93 @@ export function renderMosaic(photo, set, { detail = 1, size = 3840, canvas, crea
     total++; counts.set(p.id, (counts.get(p.id) || 0) + 1)
   }
 
+  // Themed portraits. A small set repeats a lot, and copies of one emoji merge
+  // into a flat color. So touching emoji must differ, and each one makes up for
+  // the color its neighbors missed (error diffusion). The mix reads as the
+  // right tone from afar and as separate emoji up close.
+  function paintTheme(leaves) {
+    const skins = new Map(), grid = new Array(w * h)
+    // The most common color of an emoji, which is what melts into a neighbor.
+    function skin(p) {
+      if (skins.has(p)) return skins.get(p)
+      const s = createCanvas(24, 24), c = s.getContext('2d', { willReadFrequently: true }), bins = new Map()
+      drawEmoji(c, set, p, 12, 12, 24 / Math.max(p.w, p.h))
+      const d = c.getImageData(0, 0, 24, 24).data
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 250) continue
+        const key = (d[i] >> 4) * 256 + (d[i + 1] >> 4) * 16 + (d[i + 2] >> 4), bin = bins.get(key) || [0, 0, 0, 0]
+        bin[0] += d[i]; bin[1] += d[i + 1]; bin[2] += d[i + 2]; bin[3]++; bins.set(key, bin)
+      }
+      const [r, g, b, n] = [...bins.values()].sort((a, b) => b[3] - a[3])[0] || [...p.rgb, 1]
+      const color = colorVector(r / n, g / n, b / n)
+      skins.set(p, color)
+      return color
+    }
+    // Tiles already filled around this one.
+    function touching(l) {
+      const list = new Set(), n = l.units
+      for (let i = -1; i <= n; i++) for (const [x, y] of [[l.gx + i, l.gy - 1], [l.gx + i, l.gy + n], [l.gx - 1, l.gy + i], [l.gx + n, l.gy + i]]) {
+        if (x >= 0 && y >= 0 && x < w && y < h && grid[y * w + x]) list.add(grid[y * w + x])
+      }
+      return [...list]
+    }
+    // How much two neighbors would merge, from 0 (clearly different) up. A
+    // shaded emoji keeps its outline next to a copy of itself, a flat one doesn't.
+    const alike = (p, o) => {
+      const gap = dist(skin(p), skin(o))
+      return gap < 900 ? (1 - gap / 900) * (o === p ? 1.3 : 1) * Math.max(0.1, 1 - Math.max(p.variance, o.variance) / 2000) : 0
+    }
+    // Closest color, with jitter and a penalty for merging with the neighbors.
+    function choose(target, near, avoid, from = palette) {
+      let score = Infinity, best
+      for (const p of from) {
+        let cost = 3 * (target[0] - p.c[0]) ** 2 + 3 * ((target[1] - p.c[1]) ** 2 + (target[2] - p.c[2]) ** 2)
+        cost = (cost + 400) * (1 + rand() * 0.5) + Math.max(0, 0.65 - p.coverage) * 2500
+        if (cost >= score) continue
+        for (const o of near) cost += alike(p, o.pick) * 22000
+        if (avoid && alike(p, avoid) > 0.2) cost += 1e5
+        if (cost < score) { score = cost; best = p }
+      }
+      return best
+    }
+    for (const l of leaves.sort((a, b) => a.depth - b.depth || a.order - b.order)) {
+      const near = touching(l), want = colorVector(l.r, l.g, l.b)
+      l.want = want.slice()
+      for (let i = 0; i < 3; i++) {
+        let miss = 0
+        for (const o of near) miss += o.miss[i] / near.length
+        want[i] += miss * 0.4
+      }
+      l.pick = choose(want, near)
+      l.miss = want.map((v, i) => Math.max(-60, Math.min(60, v - l.pick.c[i])))
+      for (let y = 0; y < l.units; y++) for (let x = 0; x < l.units; x++) grid[(l.gy + y) * w + l.gx + x] = l
+    }
+    const place = (p, x, y, size) => {
+      draw(p, x, y, size / Math.max(p.w, p.h))
+      total++; counts.set(p.id, (counts.get(p.id) || 0) + 1)
+    }
+    // Three layers, so what shows between emoji is more emoji: a large one
+    // behind each tile, one on every tile corner, then the tile's own pick.
+    const solid = palette.filter(p => p.coverage > 0.6)
+    for (const l of leaves) l.back = choose(l.want, [], l.pick, solid.length ? solid : palette)
+    for (const l of leaves) place(l.back, l.x + l.size / 2, l.y + l.size / 2, l.size * 2.1)
+    // Tiles share corners. Leaves run large to small, so the first visit is the
+    // largest and one emoji covers the corner for all of them.
+    const corners = new Uint8Array((w + 1) * (h + 1))
+    for (const l of leaves) for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+      const at = (l.gy + dy * l.units) * (w + 1) + l.gx + dx * l.units
+      if (corners[at]++) continue
+      place(choose(l.want, [], l.pick), l.x + l.size * dx, l.y + l.size * dy, l.size * 0.8)
+    }
+    for (const l of leaves) {
+      place(l.pick, l.x + l.size * (0.5 + (rand() - 0.5) * 0.1), l.y + l.size * (0.5 + (rand() - 0.5) * 0.1), l.size * (1.12 + 0.1 * rand()))
+    }
+  }
+
   // Quadtree: split a block into quarters while it has enough contrast.
   // Each level has its own threshold, and a little randomness keeps the
   // tile grid from looking mechanical.
-  const layers = [[], [], [], []]
+  const layers = [[], [], [], []], leaves = []
   function tile(x, y, size, depth) {
     let smooth = 0, r = 0, g = 0, b = 0, min = 256, max = -1, lo = 510, hi = -510
     for (let j = y; j < y + size; j++) for (let i = x; i < x + size; i++) {
@@ -340,16 +457,19 @@ export function renderMosaic(photo, set, { detail = 1, size = 3840, canvas, crea
     const factor = size * step / 8
     const split = (depth <= level || (level === 0 && depth === 1 && contrast > 95)) && (contrast > [14, 27, 42][depth] ||
       (depth === 0 && rand() < 0.63) || (depth === 1 && rand() < 0.075))
+    if (only) {
+      if (!split) leaves.push({ x: x * step / 8, y: y * step / 8, gx: x, gy: y, units: size, size: factor, depth, r: r / n, g: g / n, b: b / n, order: rand() })
+    }
     // Fill behind dark tiles with their own gray so transparent emoji corners
     // don't show the backdrop through black areas.
-    if (!split && neutralShadow(r / n, g / n, b / n)) {
+    if (!only && !split && neutralShadow(r / n, g / n, b / n)) {
       const gray = Math.round((r + g + b) / (3 * n))
       out.fillStyle = 'rgb(' + gray + ',' + gray + ',' + gray + ')'
       out.fillRect(x * step / 8, y * step / 8, factor, factor)
     }
     // Leaf tiles get an emoji. Top-level blocks always keep one as an
     // underlayer, which fills gaps between smaller emoji.
-    if (!split || depth === 0) {
+    if (!only && (!split || depth === 0)) {
       const jitter = depth === 3 ? 0.07 : 0.15
       const plain = smooth >= n * 0.7 && contrast < 36 &&
         (Math.max(Math.abs(r / n - base[0]), Math.abs(g / n - base[1]), Math.abs(b / n - base[2])) < 90 || contrast < 10)
@@ -361,6 +481,7 @@ export function renderMosaic(photo, set, { detail = 1, size = 3840, canvas, crea
       tile(x + dx, y + dy, size / 2, depth + 1)
   }
   for (let y = 0; y < h; y += 8) for (let x = 0; x < w; x += 8) tile(x, y, 8, 0)
+  if (only) paintTheme(leaves)
 
   // White areas first get a staggered layer of clouds, so they look soft.
   const cloud = palette.find(p => p.name === 'cloud')
