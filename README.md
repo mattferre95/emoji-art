@@ -68,6 +68,24 @@ There's a working page in [`examples/browser.html`](examples/browser.html). Run 
 
 To use the device's own emoji (Apple emoji on a Mac), build the set with `paletteFromFont(names)` instead and check it with `isUsablePalette()`.
 
+### Only hearts, only food
+
+Pass `only` to build the whole portrait from one theme:
+
+```js
+import { isUsablePalette, paletteFromFont, renderMosaic } from './src/emoji-mosaic.js'
+
+const names = await (await fetch('src/emoji-names.json')).json()
+const apple = paletteFromFont(names) // the visitor's own Apple emoji
+if (isUsablePalette(apple.palette)) {
+  renderMosaic(myImage, apple, { detail: 2, only: 'food', canvas }) // or 'hearts'
+}
+```
+
+![The same portrait made only of heart emoji, and only of food emoji](docs/images/hearts-and-food.webp)
+
+These themes are made for **Apple emoji**, so run them in a browser on a Mac, iPhone or iPad. Apple's artwork can't be bundled here. The option also runs with Twemoji, but its flat colors melt together, so you see patches of color instead of separate emoji.
+
 ### API
 
 | Function | What it does |
@@ -75,7 +93,8 @@ To use the device's own emoji (Apple emoji on a Mac), build the set with `palett
 | `paletteFromSprite(rows, sheet, names)` | Emoji set from a sprite sheet with measured colors (the bundled Twemoji). |
 | `paletteFromFont(names, { font })` | Emoji set measured from a color emoji font in the browser. |
 | `isUsablePalette(palette)` | True if a set has enough emoji and color range for a portrait. |
-| `renderMosaic(photo, set, { detail, size, canvas, createCanvas })` | Draws the mosaic. Returns `{ canvas, total, unique, counts }`. |
+| `renderMosaic(photo, set, { detail, only, size, canvas, createCanvas })` | Draws the mosaic. Returns `{ canvas, total, unique, counts }`. |
+| `themePalette(set, theme)` | The emoji a `'hearts'` or `'food'` portrait can use. |
 | `splitAtlas(set, createCanvas)` | Speeds up drawing in Node by giving each emoji its own canvas. |
 | `drawEmoji(ctx, set, emoji, x, y, scale)` | Draws one emoji from a set. |
 
@@ -103,6 +122,10 @@ On a Mac or iPhone you can switch between your device's Apple emoji and the bund
 
 ![The same portrait rendered with Apple emoji and with Twemoji](docs/images/apple-vs-twemoji.webp)
 
+### Made of
+
+With Apple emoji you can also build the portrait from **All** emoji, only **Hearts** or only **Food**.
+
 ## How it works
 
 Every step is commented in [`src/emoji-mosaic.js`](src/emoji-mosaic.js).
@@ -111,7 +134,8 @@ Every step is commented in [`src/emoji-mosaic.js`](src/emoji-mosaic.js).
 2. **Find the backdrop.** Flat areas that touch the edge of the photo are treated as background and get calm, even emoji.
 3. **Split the photo where it's busy.** The image is cut into a grid. Cells with detail (eyes, hair, edges) are split again, up to four levels, so fine features get small emoji and flat areas get big ones.
 4. **Match and paint.** Each cell gets the closest-colored emoji, with a little controlled randomness so the texture never repeats. Big marks are painted first, fine ones on top.
-5. **Export (in the app).** Save a PNG up to 3,840 px, copy it or share it, with an optional `EMOJI ART · mattferre.com` signature strip.
+5. **Keep themes readable.** Hearts and Food have few emoji, so copies would merge into flat color. Touching emoji have to look different, and each one makes up for the color its neighbors missed. More emoji fill the gaps, so there's no background showing through.
+6. **Export (in the app).** Save a PNG up to 3,840 px, copy it or share it, with an optional `EMOJI ART · mattferre.com` signature strip.
 
 **Private by design.** Everything runs in the browser. Photos never leave the device. No uploads, accounts, cookies or analytics.
 
