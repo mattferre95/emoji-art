@@ -39,8 +39,8 @@ import { paletteFromSprite, renderMosaic, splitAtlas } from './src/emoji-mosaic.
 
 // 1. Load an emoji set: the bundled Twemoji sheet and its measured colors.
 const names = JSON.parse(await readFile('src/emoji-names.json', 'utf8'))
-const rows = JSON.parse(await readFile('site/twemoji15.json', 'utf8'))
-const emoji = splitAtlas(paletteFromSprite(rows, await loadImage('site/twemoji15.webp'), names), createCanvas)
+const rows = JSON.parse(await readFile('twemoji/twemoji15.json', 'utf8'))
+const emoji = splitAtlas(paletteFromSprite(rows, await loadImage('twemoji/twemoji15.webp'), names), createCanvas)
 
 // 2. Render a photo. detail: 0 = low, 1 = medium, 2 = high.
 const photo = await loadImage(await readFile('my-photo.jpg'))
@@ -55,10 +55,10 @@ await writeFile('my-photo-emoji.png', await canvas.encode('png'))
 import { paletteFromSprite, renderMosaic } from './src/emoji-mosaic.js'
 
 const sheet = new Image()
-sheet.src = 'site/twemoji15.webp'
+sheet.src = 'twemoji/twemoji15.webp'
 await sheet.decode()
 const names = await (await fetch('src/emoji-names.json')).json()
-const rows = await (await fetch('site/twemoji15.json')).json()
+const rows = await (await fetch('twemoji/twemoji15.json')).json()
 const emoji = paletteFromSprite(rows, sheet, names)
 
 renderMosaic(myImage, emoji, { detail: 2, canvas: document.querySelector('canvas') })
@@ -82,6 +82,8 @@ To use the device's own emoji (Apple emoji on a Mac), build the set with `palett
 The output is deterministic: the same photo and settings always give the same mosaic.
 
 ## The app
+
+The app is live at **[emojiart.mattferre.com](https://emojiart.mattferre.com)**. It runs the same algorithm in the browser.
 
 ### The studio
 
@@ -113,15 +115,6 @@ Every step is commented in [`src/emoji-mosaic.js`](src/emoji-mosaic.js).
 
 **Private by design.** Everything runs in the browser. Photos never leave the device. No uploads, accounts, cookies or analytics.
 
-## Run the app locally
-
-No build step:
-
-```sh
-npm start
-# open http://localhost:3000/site/
-```
-
 ## Project layout
 
 ```
@@ -131,15 +124,11 @@ src/
 examples/
   node.js               photo in, emoji PNG out
   browser.html          minimal page using the algorithm
-site/
-  index.html            the whole app in one file (it runs the same algorithm inline, so it works offline)
+twemoji/
   twemoji15.webp/.json  Twemoji sprite sheet and its measured colors
-  *.bin, tw-*.bin       pre-built demo mosaics (Apple and Twemoji)
-  vercel.json           production security headers
+  LICENSE.txt           Twemoji license
 docs/images/            pictures used in this README
 ```
-
-The original photos behind the demo portraits are not included, so in a local copy the Compare slider works on your own uploads.
 
 ## License
 
@@ -147,7 +136,7 @@ The code is [MIT](LICENSE), so you can use it in your own projects. Twemoji artw
 
 ## Credits
 
-- Built-in emoji: [Twemoji](https://github.com/jdecked/twemoji) by Twitter, Inc. and contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See `site/twemoji-package-license.txt`.
+- Built-in emoji: [Twemoji](https://github.com/jdecked/twemoji) by Twitter, Inc. and contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See `twemoji/LICENSE.txt`.
 - Emoji names and sequences: Unicode Emoji data, © Unicode, Inc.
 - Example photo: NASA, public domain (via scikit-image).
 - Apple emoji are drawn by the visitor's own device and are not included here.
