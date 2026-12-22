@@ -3,8 +3,8 @@
 <title>Emoji Art: browser example</title>
 <!-- Serve the repository root (npm start) and open /examples/browser.html -->
 <input type="file" accept="image/*" id="file">
-<select id="style" aria-label="Emoji style"><option value="twemoji">Twemoji</option><option value="device" disabled>Apple emoji</option></select>
-<select id="only" aria-label="Made of" disabled><option value="">All emoji</option><option value="hearts">Hearts</option><option value="food">Food</option></select>
+<select id="style" aria-label="Emoji style"><option value="twemoji">Twemoji</option><option value="device" disabled>Apple emojis</option></select>
+<select id="only" aria-label="Made of" disabled><option value="">All emojis</option><option value="hearts">Hearts</option><option value="food">Food</option></select>
 <p id="info">Pick a photo.</p>
 <canvas id="art" style="max-width:100%"></canvas>
 <script type="module">
@@ -36,7 +36,7 @@ let photo
 function render() {
   if (!photo) return
   const { total, unique } = renderMosaic(photo, sets[$('style').value], { detail: 2, only: $('only').value, canvas: $('art') })
-  $('info').textContent = `${total.toLocaleString()} emoji, ${unique} different`
+  $('info').textContent = `${total.toLocaleString()} emojis, ${unique} different`
 }
 $('file').onchange = async e => {
   if (!e.target.files[0]) return

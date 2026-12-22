@@ -1,7 +1,7 @@
 {
   "name": "emoji-art",
   "version": "1.0.0",
-  "description": "Turn any photo into a portrait made of thousands of real emoji.",
+  "description": "Turn any photo into a portrait made of thousands of real emojis.",
   "type": "module",
   "main": "src/emoji-mosaic.js",
   "exports": "./src/emoji-mosaic.js",
