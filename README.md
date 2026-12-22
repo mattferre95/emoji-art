@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Looks like you. Made of emojis.</strong><br>
-  A free photo to emoji mosaic maker. Turn any photo into a portrait built from thousands of real emojis, then zoom in until you can see every one. It runs entirely in your browser.
+  A free photo to emoji mosaic maker. Turn any photo into a mosaic built from thousands of real emojis, then zoom in until you can see every one. It runs entirely in your browser.
 </p>
 
 <p align="center">
@@ -70,7 +70,7 @@ To use the device's own emojis (Apple emojis on a Mac), build the set with `pale
 
 ### Only hearts, only food
 
-Pass `only` to build the whole portrait from one theme:
+Pass `only` to build the whole mosaic from one theme:
 
 ```js
 import { isUsablePalette, paletteFromFont, renderMosaic } from './src/emoji-mosaic.js'
@@ -92,9 +92,9 @@ These themes are made for **Apple emojis**, so run them in a browser on a Mac, i
 | --- | --- |
 | `paletteFromSprite(rows, sheet, names)` | Emoji set from a sprite sheet with measured colors (the bundled Twemoji). |
 | `paletteFromFont(names, { font })` | Emoji set measured from a color emoji font in the browser. |
-| `isUsablePalette(palette)` | True if a set has enough emojis and color range for a portrait. |
+| `isUsablePalette(palette)` | True if a set has enough emojis and color range for a mosaic. |
 | `renderMosaic(photo, set, { detail, only, size, canvas, createCanvas })` | Draws the mosaic. Returns `{ canvas, total, unique, counts }`. |
-| `themePalette(set, theme)` | The emojis a `'hearts'` or `'food'` portrait can use. |
+| `themePalette(set, theme)` | The emojis a `'hearts'` or `'food'` mosaic can use. |
 | `splitAtlas(set, createCanvas)` | Speeds up drawing in Node by giving each emoji its own canvas. |
 | `drawEmoji(ctx, set, emoji, x, y, scale)` | Draws one emoji from a set. |
 
@@ -124,7 +124,7 @@ On a Mac or iPhone you can switch between your device's Apple emojis and the bun
 
 ### Made of
 
-With Apple emojis you can also build the portrait from **All** emojis, only **Hearts** or only **Food**.
+With Apple emojis you can also build the mosaic from **All** emojis, only **Hearts** or only **Food**.
 
 ## How it works
 
